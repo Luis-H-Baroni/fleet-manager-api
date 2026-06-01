@@ -7,6 +7,7 @@ import { ResultInterceptor } from './presentation/interceptors/result.intercepto
 import { ExceptionFilter } from './presentation/filters/exception.filter';
 import { AuthModule } from './modules/auth/auth.module';
 import { JwtAuthGuard } from './modules/auth/infrastructure/guards/jwt-auth.guard';
+import { ModelsModule } from './modules/models/models.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { JwtAuthGuard } from './modules/auth/infrastructure/guards/jwt-auth.guar
       useFactory: getDatabaseConfig,
     }),
     AuthModule,
+    ModelsModule,
   ],
   providers: [
     { provide: APP_INTERCEPTOR, useClass: ResultInterceptor },
