@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - 3000:3000
+    environment:
+      - DB_HOST=db
+      - DB_PORT=1433
+      - DB_NAME=master
+      - DB_USER=sa
+      - DB_PASSWORD=@PasswordDatabase10
+      - JWT_SECRET=secret
+      - JWT_EXPIRES_IN=3600s
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_TTL=300
+    depends_on:
+      - db
+    restart: unless-stopped
+
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=@PasswordDatabase10
+    ports:
+      - 1433:1433
+    volumes:
+      - mssql-data:/var/opt/mssql
+
+volumes:
+  mssql-data:
