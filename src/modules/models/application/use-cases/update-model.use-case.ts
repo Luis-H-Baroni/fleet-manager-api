@@ -1,9 +1,9 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { Result } from '../../../../common/result/result';
-import { ModelRepositoryInterface } from '../../domain/repositories/model-repository.interface';
+import { Result } from '../../../../shared/result/result';
+import { ModelRepositoryInterface } from '../../domain/interfaces/model-repository.interface';
 import { Model } from '../../domain/entities/model';
-import { ModelNotFoundError } from '../../../../common/errors/model-not-found.error';
-import { DuplicateModelNameError } from '../../../../common/errors/duplicate-model-name.error';
+import { ModelNotFoundError } from '../../domain/errors/model-not-found.error';
+import { DuplicateModelNameError } from '../../domain/errors/duplicate-model-name.error';
 
 export interface UpdateModelInput {
   id: string;

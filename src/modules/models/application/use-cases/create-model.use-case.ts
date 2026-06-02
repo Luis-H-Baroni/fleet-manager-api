@@ -1,9 +1,9 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { v7 as uuidv7 } from 'uuid';
-import { Result } from '../../../../common/result/result';
-import { ModelRepositoryInterface } from '../../domain/repositories/model-repository.interface';
+import { v4 as uuidv4 } from 'uuid';
+import { Result } from '../../../../shared/result/result';
+import { ModelRepositoryInterface } from '../../domain/interfaces/model-repository.interface';
 import { Model } from '../../domain/entities/model';
-import { DuplicateModelNameError } from '../../../../common/errors/duplicate-model-name.error';
+import { DuplicateModelNameError } from '../../domain/errors/duplicate-model-name.error';
 
 export interface CreateModelInput {
   name: string;
@@ -26,7 +26,7 @@ export class CreateModelUseCase {
 
     const now = new Date();
     const model = new Model(
-      uuidv7(),
+      uuidv4(),
       input.name,
       input.brandId ?? null,
       input.createdBy,

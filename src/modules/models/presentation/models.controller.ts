@@ -8,8 +8,8 @@ import {
   Param,
   HttpCode,
 } from '@nestjs/common';
-import { CurrentUser } from '../../../common/decorators/current-user.decorator';
-import { AuthenticatedUser } from '../../auth/infrastructure/strategies/jwt.strategy';
+import { CurrentUser } from '../../../shared/presentation/decorators/current-user.decorator';
+import { AuthenticatedUser } from '../../../shared/application/interfaces/authenticated-user.interface';
 import { CreateModelUseCase } from '../application/use-cases/create-model.use-case';
 import { ListModelsUseCase } from '../application/use-cases/list-models.use-case';
 import { GetModelUseCase } from '../application/use-cases/get-model.use-case';
@@ -30,10 +30,7 @@ export class ModelsController {
 
   @Post()
   @HttpCode(201)
-  create(
-    @Body() dto: CreateModelDto,
-    @CurrentUser() user: AuthenticatedUser,
-  ) {
+  create(@Body() dto: CreateModelDto, @CurrentUser() user: AuthenticatedUser) {
     return this.createModel.execute({
       ...dto,
       createdBy: user.id,

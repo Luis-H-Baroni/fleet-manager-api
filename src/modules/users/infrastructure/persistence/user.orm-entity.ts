@@ -1,5 +1,6 @@
 import { Entity, Column } from 'typeorm';
-import { BaseOrmEntity } from '../../../../infrastructure/persistence/base.orm-entity';
+import { Exclude } from 'class-transformer';
+import { BaseOrmEntity } from '../../../../shared/infrastructure/persistence/base.orm-entity';
 
 @Entity('users')
 export class UserOrmEntity extends BaseOrmEntity {
@@ -13,5 +14,6 @@ export class UserOrmEntity extends BaseOrmEntity {
   email: string;
 
   @Column()
+  @Exclude()
   password_hash: string;
 }

@@ -1,7 +1,7 @@
 import { Controller, Post, Body } from '@nestjs/common';
 import { AuthService } from '../application/auth.service';
 import { LoginDto } from './dto/login.dto';
-import { Public } from '../../../common/decorators/public.decorator';
+import { Public } from '../../../shared/presentation/decorators/public.decorator';
 
 @Controller('auth')
 export class AuthController {

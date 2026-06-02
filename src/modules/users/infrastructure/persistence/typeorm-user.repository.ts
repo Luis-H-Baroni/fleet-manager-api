@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../../domain/entities/user';
-import { UserRepositoryInterface } from '../../domain/repositories/user-repository.interface';
+import { UserRepositoryInterface } from '../../domain/interfaces/user-repository.interface';
 import { UserOrmEntity } from './user.orm-entity';
 import { UserMapper } from './user.mapper';
 

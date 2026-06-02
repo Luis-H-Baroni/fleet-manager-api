@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Model } from '../../domain/entities/model';
-import { ModelRepositoryInterface } from '../../domain/repositories/model-repository.interface';
+import { ModelRepositoryInterface } from '../../domain/interfaces/model-repository.interface';
 import { ModelOrmEntity } from './model.orm-entity';
 import { ModelMapper } from './model.mapper';
 
@@ -44,5 +44,17 @@ export class TypeOrmModelRepository implements ModelRepositoryInterface {
       [modelId],
     );
     return count[0].cnt > 0;
+  }
+
+  async findByBrandId(brandId: string): Promise<Model[]> {
+    const orms = await this.ormRepo.find({ where: { brand_id: brandId } });
+    return orms.map((orm) => ModelMapper.toDomain(orm));
+  }
+
+  async existsByBrandId(brandId: string): Promise<boolean> {
+    const count = await this.ormRepo.count({
+      where: { brand_id: brandId },
+    });
+    return count > 0;
   }
 }

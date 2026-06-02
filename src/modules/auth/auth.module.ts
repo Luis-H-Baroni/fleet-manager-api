@@ -6,7 +6,7 @@ import { AuthController } from './presentation/auth.controller';
 import { AuthService } from './application/auth.service';
 import { JwtStrategy } from './infrastructure/strategies/jwt.strategy';
 import { UsersModule } from '../users/users.module';
-import { getJwtConfig } from '../../config/jwt.config';
+import { getJwtConfig } from '../../shared/infrastructure/config/jwt.config';
 
 @Module({
   imports: [

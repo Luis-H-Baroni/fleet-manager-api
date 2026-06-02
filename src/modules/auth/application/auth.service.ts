@@ -1,9 +1,9 @@
 import { Injectable, Inject } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import { Result } from '../../../common/result/result';
-import { UserRepositoryInterface } from '../../users/domain/repositories/user-repository.interface';
-import { InvalidCredentialsError } from '../../../common/errors/invalid-credentials.error';
+import { Result } from '../../../shared/result/result';
+import { UserRepositoryInterface } from '../../users/domain/interfaces/user-repository.interface';
+import { InvalidCredentialsError } from '../domain/errors/invalid-credentials.error';
 
 export interface LoginDto {
   nickname: string;

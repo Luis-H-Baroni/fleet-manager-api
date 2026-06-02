@@ -1,5 +1,5 @@
 import { Entity, Column } from 'typeorm';
-import { BaseOrmEntity } from '../../../../infrastructure/persistence/base.orm-entity';
+import { BaseOrmEntity } from '../../../../shared/infrastructure/persistence/base.orm-entity';
 
 @Entity('models')
 export class ModelOrmEntity extends BaseOrmEntity {
