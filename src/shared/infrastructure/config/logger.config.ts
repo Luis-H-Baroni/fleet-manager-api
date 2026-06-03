@@ -1,11 +1,18 @@
 import { Params, nativeLoggerOptions } from 'nestjs-pino';
 import { IncomingMessage, ServerResponse } from 'http';
+import { ConfigService } from '@nestjs/config';
 
-export function getLoggerConfig(): Params {
+export function getLoggerConfig(configService: ConfigService): Params {
+  const isDev = configService.get<string>('NODE_ENV') === 'development';
   return {
     pinoHttp: {
       ...nativeLoggerOptions,
-
+      transport: isDev
+        ? {
+            target: 'pino-pretty',
+            options: { colorize: true, singleLine: false },
+          }
+        : undefined,
       redact: {
         paths: [
           'req.headers.authorization',

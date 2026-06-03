@@ -10,8 +10,8 @@ export const getDatabaseConfig = (
   database: configService.get<string>('DB_NAME'),
   username: configService.get<string>('DB_USER'),
   password: configService.get<string>('DB_PASSWORD'),
-  entities: [__dirname + '/../**/*.orm-entity{.ts,.js}'],
-  migrations: [__dirname + '/../database/migrations/*{.ts,.js}'],
+  entities: [__dirname + '/../../../**/*.orm-entity{.ts,.js}'],
+  migrations: [__dirname + '/../../../database/migrations/*{.ts,.js}'],
   synchronize: false,
   options: {
     encrypt: false,

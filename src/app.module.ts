@@ -18,7 +18,8 @@ import { BrandsModule } from './modules/brands/brands.module';
   imports: [
     LoggerModule.forRootAsync({
       inject: [ConfigService],
-      useFactory: () => getLoggerConfig(),
+      useFactory: (configService: ConfigService) =>
+        getLoggerConfig(configService),
     }),
     ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRootAsync({
@@ -31,8 +32,8 @@ import { BrandsModule } from './modules/brands/brands.module';
     BrandsModule,
   ],
   providers: [
-    { provide: APP_INTERCEPTOR, useClass: ResultInterceptor },
     { provide: APP_INTERCEPTOR, useClass: ClassSerializerInterceptor },
+    { provide: APP_INTERCEPTOR, useClass: ResultInterceptor },
     { provide: APP_FILTER, useClass: ExceptionFilter },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
   ],

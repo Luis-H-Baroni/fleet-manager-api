@@ -11,8 +11,8 @@ export default new DataSource({
   database: process.env.DB_NAME,
   username: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
-  entities: [__dirname + '/../**/*.orm-entity{.ts,.js}'],
-  migrations: [__dirname + '/../database/migrations/*{.ts,.js}'],
+  entities: [__dirname + '/../../../**/*.orm-entity{.ts,.js}'],
+  migrations: [__dirname + '/../../../database/migrations/*{.ts,.js}'],
   options: {
     encrypt: false,
     trustServerCertificate: true,

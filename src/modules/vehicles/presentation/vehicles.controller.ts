@@ -8,6 +8,12 @@ import {
   Param,
   HttpCode,
 } from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiBearerAuth,
+  ApiParam,
+} from '@nestjs/swagger';
 import { CurrentUser } from '../../../shared/presentation/decorators/current-user.decorator';
 import { AuthenticatedUser } from '../../../shared/application/interfaces/authenticated-user.interface';
 import { CreateVehicleUseCase } from '../application/use-cases/create-vehicle.use-case';
@@ -18,6 +24,8 @@ import { DeleteVehicleUseCase } from '../application/use-cases/delete-vehicle.us
 import { CreateVehicleDto } from './dto/create-vehicle.dto';
 import { UpdateVehicleDto } from './dto/update-vehicle.dto';
 
+@ApiTags('Vehicles')
+@ApiBearerAuth()
 @Controller('vehicles')
 export class VehiclesController {
   constructor(
@@ -30,6 +38,7 @@ export class VehiclesController {
 
   @Post()
   @HttpCode(201)
+  @ApiOperation({ summary: 'Create a new vehicle' })
   create(
     @Body() dto: CreateVehicleDto,
     @CurrentUser() user: AuthenticatedUser,
@@ -41,21 +50,28 @@ export class VehiclesController {
   }
 
   @Get()
+  @ApiOperation({ summary: 'List all vehicles' })
   findAll() {
     return this.listVehicles.execute();
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Get a vehicle by ID' })
+  @ApiParam({ name: 'id', description: 'Vehicle ID' })
   findOne(@Param('id') id: string) {
     return this.getVehicle.execute({ id });
   }
 
   @Patch(':id')
+  @ApiOperation({ summary: 'Update a vehicle' })
+  @ApiParam({ name: 'id', description: 'Vehicle ID' })
   update(@Param('id') id: string, @Body() dto: UpdateVehicleDto) {
     return this.updateVehicle.execute({ id, ...dto });
   }
 
   @Delete(':id')
+  @ApiOperation({ summary: 'Delete a vehicle' })
+  @ApiParam({ name: 'id', description: 'Vehicle ID' })
   remove(@Param('id') id: string) {
     return this.deleteVehicle.execute({ id });
   }

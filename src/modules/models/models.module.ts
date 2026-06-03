@@ -8,9 +8,11 @@ import { ListModelsUseCase } from './application/use-cases/list-models.use-case'
 import { GetModelUseCase } from './application/use-cases/get-model.use-case';
 import { UpdateModelUseCase } from './application/use-cases/update-model.use-case';
 import { DeleteModelUseCase } from './application/use-cases/delete-model.use-case';
+import { TypeOrmBrandRepository } from '../brands/infrastructure/persistence/typeorm-brand.repository';
+import { BrandOrmEntity } from '../brands/infrastructure/persistence/brand.orm-entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([ModelOrmEntity])],
+  imports: [TypeOrmModule.forFeature([ModelOrmEntity, BrandOrmEntity])],
   controllers: [ModelsController],
   providers: [
     CreateModelUseCase,
@@ -21,6 +23,10 @@ import { DeleteModelUseCase } from './application/use-cases/delete-model.use-cas
     {
       provide: 'ModelRepositoryInterface',
       useClass: TypeOrmModelRepository,
+    },
+    {
+      provide: 'BrandRepositoryInterface',
+      useClass: TypeOrmBrandRepository,
     },
   ],
 })
