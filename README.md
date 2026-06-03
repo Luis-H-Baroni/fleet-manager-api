@@ -1,73 +1,219 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# Fleet Manager
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Fleet Manager is a RESTful API for vehicle fleet management, built with NestJS and Clean Architecture. Provides full CRUD for vehicles, models, and brands with JWT authentication, Redis caching, RabbitMQ messaging, and MongoDB audit logging.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Tech Stack
 
-## Description
+| Technology | Version | Purpose            |
+| ---------- | ------- | ------------------ |
+| Node.js    | 20      | Runtime            |
+| NestJS     | 10+     | Framework          |
+| TypeORM    | Latest  | ORM and migrations |
+| SQL Server | 2022    | Relational DB      |
+| Redis      | 7       | Cache              |
+| RabbitMQ   | 3       | Messaging          |
+| MongoDB    | 7       | Audit logs         |
+| JWT        |         | Authentication     |
+| Jest       |         | Testing            |
+| Swagger    | 7       | API documentation  |
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## How to Run
 
-## Installation
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) 20 (use [nvm](https://github.com/nvm-sh/nvm))
+- [Docker](https://www.docker.com/) and Docker Compose
+
+### Steps
 
 ```bash
-$ npm install
+# 1. Clone the repository
+git clone <repo-url>
+cd fleet-manager
+
+# 2. Set the correct Node version
+nvm use
+
+# 3. Install dependencies
+npm install
+
+# 4. Set up environment variables
+cp .env.example .env
 ```
 
-## Running the app
+### Run everything with Docker (recommended)
+
+Starts all infrastructure services plus the application:
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+docker compose up -d
 ```
 
-## Test
+Then run migrations and seed:
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm run migration:run
+npm run seed
 ```
 
-## Support
+The API will be available at `http://localhost:3000`.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+> **Tip:** Wait a few seconds after `docker compose up -d` for SQL Server to be ready before running migrations.
 
-## Stay in touch
+### Run locally
 
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+You can start only the infrastructure services, then run the app with hot reload:
+
+```bash
+docker compose up -d db redis rabbitmq mongodb
+npm run migration:run
+npm run seed
+npm run start:dev
+```
+
+### Postman
+
+A Postman collection and environment are included in the `postman/` directory:
+
+- `postman/Fleet-Manager-API.postman_collection.json`
+- `postman/Fleet-Manager-Local.postman_environment.json`
+
+Import both into Postman to start testing the endpoints right away.
+
+### Other useful commands
+
+```bash
+npm run build            # compile to dist/
+npm run start:prod       # run compiled build
+npm run lint             # ESLint + auto-fix
+npm run format           # Prettier
+npm run migration:revert # revert last migration
+```
+
+## Environment Variables
+
+| Variable         | Description         | Default                     |
+| ---------------- | ------------------- | --------------------------- |
+| `PORT`           | Application port    | `3000`                      |
+| `LOG_LEVEL`      | Log level           | `info`                      |
+| `DB_HOST`        | SQL Server host     | `localhost`                 |
+| `DB_PORT`        | SQL Server port     | `1433`                      |
+| `DB_NAME`        | Database name       | `master`                    |
+| `DB_USER`        | Database user       | `sa`                        |
+| `DB_PASSWORD`    | Database password   |                             |
+| `JWT_SECRET`     | JWT secret key      |                             |
+| `JWT_EXPIRES_IN` | Token expiration    | `3600s`                     |
+| `REDIS_HOST`     | Redis host          | `localhost`                 |
+| `REDIS_PORT`     | Redis port          | `6379`                      |
+| `REDIS_TTL`      | Cache TTL (seconds) | `300`                       |
+| `RABBITMQ_URL`   | RabbitMQ URL        | `amqp://localhost:5672`     |
+| `MONGODB_URI`    | MongoDB URI         | `mongodb://localhost:27017` |
+| `MONGODB_DB`     | Audit database name | `fleet_audit`               |
+
+## API
+
+All routes are under the `/api/v1` prefix. Protected routes require the `Authorization: Bearer <token>` header.
+
+### Endpoints
+
+| Method   | Route                       | Auth   | Description              |
+| -------- | --------------------------- | ------ | ------------------------ |
+| `POST`   | `/api/v1/auth/login`        | Public | Authenticate and get JWT |
+| `POST`   | `/api/v1/brands`            | JWT    | Create brand             |
+| `GET`    | `/api/v1/brands`            | JWT    | List brands              |
+| `GET`    | `/api/v1/brands/:id`        | JWT    | Get brand by ID          |
+| `GET`    | `/api/v1/brands/:id/models` | JWT    | List models for a brand  |
+| `PATCH`  | `/api/v1/brands/:id`        | JWT    | Update brand             |
+| `DELETE` | `/api/v1/brands/:id`        | JWT    | Delete brand             |
+| `POST`   | `/api/v1/models`            | JWT    | Create model             |
+| `GET`    | `/api/v1/models`            | JWT    | List models              |
+| `GET`    | `/api/v1/models/:id`        | JWT    | Get model by ID          |
+| `PATCH`  | `/api/v1/models/:id`        | JWT    | Update model             |
+| `DELETE` | `/api/v1/models/:id`        | JWT    | Delete model             |
+| `POST`   | `/api/v1/vehicles`          | JWT    | Register vehicle         |
+| `GET`    | `/api/v1/vehicles`          | JWT    | List vehicles            |
+| `GET`    | `/api/v1/vehicles/:id`      | JWT    | Get vehicle by ID        |
+| `PATCH`  | `/api/v1/vehicles/:id`      | JWT    | Update vehicle           |
+| `DELETE` | `/api/v1/vehicles/:id`      | JWT    | Delete vehicle           |
+
+### Response format
+
+Success:
+
+```json
+{ "data": { ... } }
+```
+
+Error:
+
+```json
+{
+  "statusCode": 400,
+  "error": "NOT_FOUND",
+  "message": "Vehicle not found with id abc-123"
+}
+```
+
+### Swagger
+
+Interactive documentation available at:
+
+```
+http://localhost:3000/api/v1/docs
+```
+
+## Architecture
+
+The project follows **Clean Architecture** with four layers per module:
+
+```
+Presentation  ->  Application  ->  Domain  <-  Infrastructure
+```
+
+- **Domain**: Entities, value objects, and repository interfaces. Zero external dependencies.
+- **Application**: Use cases that orchestrate the domain. Return `Result<T, DomainError>`.
+- **Infrastructure**: Concrete implementations (TypeORM, Redis, RabbitMQ, MongoDB).
+- **Presentation**: Controllers, DTOs, guards, interceptors, and filters.
+
+The dependency rule points inward: inner layers never know about outer layers.
+
+### Folder structure
+
+```
+src/
+├── main.ts
+├── app.module.ts
+├── database/
+│   ├── migrations/
+│   └── seeds/
+├── shared/
+│   ├── application/
+│   ├── domain/
+│   └── presentation/
+│       ├── decorators/
+│       ├── filters/
+│       └── interceptors/
+└── modules/
+    ├── auth/
+    ├── brands/
+    ├── models/
+    ├── users/
+    └── vehicles/
+        ├── domain/
+        ├── application/
+        ├── infrastructure/
+        └── presentation/
+```
+
+## Tests
+
+```bash
+npm run test:unit        # unit tests
+npm run test:integration # integration tests
+npm run test:cov         # coverage report
+npm run test:watch       # watch mode
+```
 
 ## License
 
-Nest is [MIT licensed](LICENSE).
+UNLICENSED
