@@ -1,0 +1,1423 @@
+{
+	"info": {
+		"_postman_id": "d5af1e58-7539-427f-87a5-66e8d50a0f11",
+		"name": "Fleet Manager API",
+		"description": "Collection for testing the Fleet Manager API v1.\n\nBase URL: `{{base_url}}`\n\nLogin first to obtain a JWT token, which is automatically saved to the `access_token` variable.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "18882577",
+		"_collection_link": "https://lively-spaceship-59463.postman.co/workspace/apis~4f1f46ad-03a3-4075-8fd0-11a75019d35a/collection/18882577-d5af1e58-7539-427f-87a5-66e8d50a0f11?action=share&source=collection_link&creator=18882577"
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const res = pm.response.json();",
+									"",
+									"if (pm.response.code === 201 && res.data && res.data.access_token) {",
+									"    pm.environment.set('access_token', res.data.access_token);",
+									"}",
+									"",
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has access_token', () => {",
+									"    pm.expect(res.data.access_token).to.be.a('string');",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nickname\": \"{{default_nickname}}\",\n    \"password\": \"{{default_password}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Authenticate with nickname and password. Returns a JWT access token."
+					},
+					"response": []
+				},
+				{
+					"name": "Login - Missing Fields",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Negative test: login with empty body. Expected: 400 VALIDATION_ERROR."
+					},
+					"response": []
+				}
+			],
+			"description": "Authentication endpoints"
+		},
+		{
+			"name": "Brands",
+			"item": [
+				{
+					"name": "Create Brand",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const res = pm.response.json();",
+									"",
+									"if (pm.response.code === 201 && res.data && res.data.id) {",
+									"    pm.environment.set('brand_id', res.data.id);",
+									"}",
+									"",
+									"pm.test('Status is 201', () => {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response has brand data', () => {",
+									"    pm.expect(res.data).to.have.property('id');",
+									"    pm.expect(res.data).to.have.property('name');",
+									"    pm.expect(res.data.name).to.eql('Honda');",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Honda\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/brands",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"brands"
+							]
+						},
+						"description": "Create a new brand."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Brand - Duplicate Name",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Honda\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/brands",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"brands"
+							]
+						},
+						"description": "Negative test: create a brand with a name that already exists. Expected: 400 DUPLICATE_BRAND_NAME."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Brand - Empty Name",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/brands",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"brands"
+							]
+						},
+						"description": "Negative test: create a brand with an empty name. Expected: 400 VALIDATION_ERROR."
+					},
+					"response": []
+				},
+				{
+					"name": "List All Brands",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response is an array', () => {",
+									"    const res = pm.response.json();",
+									"    pm.expect(res.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/brands",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"brands"
+							]
+						},
+						"description": "Get all brands."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Brand by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has brand data', () => {",
+									"    const res = pm.response.json();",
+									"    pm.expect(res.data).to.have.property('id');",
+									"    pm.expect(res.data).to.have.property('name');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/brands/{{brand_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"brands",
+								"{{brand_id}}"
+							]
+						},
+						"description": "Get a specific brand by its ID."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Brand - Not Found",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/brands/00000000-0000-0000-0000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"brands",
+								"00000000-0000-0000-0000-000000000000"
+							]
+						},
+						"description": "Negative test: get a brand with a non-existent ID. Expected: 400 NOT_FOUND."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Brand Models",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response is an array', () => {",
+									"    const res = pm.response.json();",
+									"    pm.expect(res.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/brands/{{brand_id}}/models",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"brands",
+								"{{brand_id}}",
+								"models"
+							]
+						},
+						"description": "List all models belonging to a specific brand."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Brand Models - Not Found",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/brands/00000000-0000-0000-0000-000000000000/models",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"brands",
+								"00000000-0000-0000-0000-000000000000",
+								"models"
+							]
+						},
+						"description": "Negative test: get models of a non-existent brand. Expected: 400 NOT_FOUND."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Brand",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Name is updated', () => {",
+									"    const res = pm.response.json();",
+									"    pm.expect(res.data.name).to.eql('Honda Updated');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Honda Updated\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/brands/{{brand_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"brands",
+								"{{brand_id}}"
+							]
+						},
+						"description": "Update an existing brand."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Brand - Not Found",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Ghost\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/brands/00000000-0000-0000-0000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"brands",
+								"00000000-0000-0000-0000-000000000000"
+							]
+						},
+						"description": "Negative test: update a non-existent brand. Expected: 400 NOT_FOUND."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Brand",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response data is null', () => {",
+									"    const res = pm.response.json();",
+									"    pm.expect(res.data).to.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/brands/{{brand_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"brands",
+								"{{brand_id}}"
+							]
+						},
+						"description": "Delete a brand by ID. Fails with 400 CONFLICT if brand has associated models."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Brand - Not Found",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/brands/00000000-0000-0000-0000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"brands",
+								"00000000-0000-0000-0000-000000000000"
+							]
+						},
+						"description": "Negative test: delete a non-existent brand. Expected: 400 NOT_FOUND."
+					},
+					"response": []
+				}
+			],
+			"description": "Brand CRUD endpoints"
+		},
+		{
+			"name": "Models",
+			"item": [
+				{
+					"name": "Create Model",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const res = pm.response.json();",
+									"",
+									"if (pm.response.code === 201 && res.data && res.data.id) {",
+									"    pm.environment.set('model_id', res.data.id);",
+									"}",
+									"",
+									"pm.test('Status is 201', () => {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response has model data', () => {",
+									"    pm.expect(res.data).to.have.property('id');",
+									"    pm.expect(res.data).to.have.property('name');",
+									"    pm.expect(res.data.name).to.eql('Civic');",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Civic\",\n    \"brandId\": \"{{brand_id}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/models",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"models"
+							]
+						},
+						"description": "Create a new vehicle model. Optionally associate with a brand via brandId."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Model - No Brand",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const res = pm.response.json();",
+									"",
+									"if (pm.response.code === 201 && res.data && res.data.id) {",
+									"    pm.collectionVariables.set('model_id', res.data.id);",
+									"}",
+									"",
+									"pm.test('Status is 201', () => {",
+									"    pm.response.to.have.status(201);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Corolla\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/models",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"models"
+							]
+						},
+						"description": "Create a model without associating it to a brand."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Model - Duplicate Name",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Civic\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/models",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"models"
+							]
+						},
+						"description": "Negative test: create a model with a name that already exists. Expected: 400 DUPLICATE_MODEL_NAME."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Model - Empty Name",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/models",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"models"
+							]
+						},
+						"description": "Negative test: create a model with an empty name. Expected: 400 VALIDATION_ERROR."
+					},
+					"response": []
+				},
+				{
+					"name": "List All Models",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response is an array', () => {",
+									"    const res = pm.response.json();",
+									"    pm.expect(res.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/models",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"models"
+							]
+						},
+						"description": "Get all vehicle models."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Model by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has model data', () => {",
+									"    const res = pm.response.json();",
+									"    pm.expect(res.data).to.have.property('id');",
+									"    pm.expect(res.data).to.have.property('name');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/models/{{model_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"models",
+								"{{model_id}}"
+							]
+						},
+						"description": "Get a specific model by its ID."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Model - Not Found",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/models/00000000-0000-0000-0000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"models",
+								"00000000-0000-0000-0000-000000000000"
+							]
+						},
+						"description": "Negative test: get a model with a non-existent ID. Expected: 400 NOT_FOUND."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Model",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Name is updated', () => {",
+									"    const res = pm.response.json();",
+									"    pm.expect(res.data.name).to.eql('Civic Updated');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Civic Updated\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/models/{{model_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"models",
+								"{{model_id}}"
+							]
+						},
+						"description": "Update an existing model."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Model - Not Found",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Ghost\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/models/00000000-0000-0000-0000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"models",
+								"00000000-0000-0000-0000-000000000000"
+							]
+						},
+						"description": "Negative test: update a non-existent model. Expected: 400 NOT_FOUND."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Model",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response data is null', () => {",
+									"    const res = pm.response.json();",
+									"    pm.expect(res.data).to.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/models/{{model_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"models",
+								"{{model_id}}"
+							]
+						},
+						"description": "Delete a model by ID. Fails with 400 CONFLICT if model has associated vehicles."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Model - Not Found",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/models/00000000-0000-0000-0000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"models",
+								"00000000-0000-0000-0000-000000000000"
+							]
+						},
+						"description": "Negative test: delete a non-existent model. Expected: 400 NOT_FOUND."
+					},
+					"response": []
+				}
+			],
+			"description": "Vehicle model CRUD endpoints"
+		},
+		{
+			"name": "Vehicles",
+			"item": [
+				{
+					"name": "Create Vehicle",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const res = pm.response.json();",
+									"",
+									"if (pm.response.code === 201 && res.data && res.data.id) {",
+									"    pm.environment.set('vehicle_id', res.data.id);",
+									"}",
+									"",
+									"pm.test('Status is 201', () => {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test('Response has vehicle data', () => {",
+									"    pm.expect(res.data).to.have.property('id');",
+									"    pm.expect(res.data).to.have.property('licensePlate');",
+									"    pm.expect(res.data).to.have.property('chassis');",
+									"    pm.expect(res.data).to.have.property('renavam');",
+									"    pm.expect(res.data).to.have.property('year');",
+									"    pm.expect(res.data).to.have.property('modelId');",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"licensePlate\": \"ABC1234\",\n    \"chassis\": \"9BWZZZ377VT004251\",\n    \"renavam\": \"12345678901\",\n    \"year\": 2024,\n    \"modelId\": \"{{model_id}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/vehicles",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"vehicles"
+							]
+						},
+						"description": "Register a new vehicle. Requires an existing modelId."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Vehicle - Duplicate License Plate",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"licensePlate\": \"ABC1234\",\n    \"chassis\": \"DIFFERENTCHASSIS01\",\n    \"renavam\": \"98765432101\",\n    \"year\": 2024,\n    \"modelId\": \"{{model_id}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/vehicles",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"vehicles"
+							]
+						},
+						"description": "Negative test: create a vehicle with a license plate that already exists. Expected: 400 DUPLICATE_LICENSE_PLATE."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Vehicle - Duplicate Chassis",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"licensePlate\": \"XYZ9876\",\n    \"chassis\": \"9BWZZZ377VT004251\",\n    \"renavam\": \"11122233344\",\n    \"year\": 2024,\n    \"modelId\": \"{{model_id}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/vehicles",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"vehicles"
+							]
+						},
+						"description": "Negative test: create a vehicle with a chassis that already exists. Expected: 400 DUPLICATE_CHASSIS."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Vehicle - Duplicate Renavam",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"licensePlate\": \"DEF5678\",\n    \"chassis\": \"ANOTHERCHASSIS002\",\n    \"renavam\": \"12345678901\",\n    \"year\": 2024,\n    \"modelId\": \"{{model_id}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/vehicles",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"vehicles"
+							]
+						},
+						"description": "Negative test: create a vehicle with a renavam that already exists. Expected: 400 DUPLICATE_RENAVAM."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Vehicle - Invalid License Plate",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"licensePlate\": \"!!!\",\n    \"chassis\": \"VALIDCHASSIS001\",\n    \"renavam\": \"55566677788\",\n    \"year\": 2024,\n    \"modelId\": \"{{model_id}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/vehicles",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"vehicles"
+							]
+						},
+						"description": "Negative test: create a vehicle with an invalid license plate format. Expected: 400 VALIDATION_ERROR."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Vehicle - Invalid Renavam",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"licensePlate\": \"GHI9012\",\n    \"chassis\": \"VALIDCHASSIS002\",\n    \"renavam\": \"abc\",\n    \"year\": 2024,\n    \"modelId\": \"{{model_id}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/vehicles",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"vehicles"
+							]
+						},
+						"description": "Negative test: create a vehicle with an invalid renavam format (must be 9-11 digits). Expected: 400 VALIDATION_ERROR."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Vehicle - Invalid Year",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"licensePlate\": \"JKL3456\",\n    \"chassis\": \"VALIDCHASSIS003\",\n    \"renavam\": \"99988877766\",\n    \"year\": 1800,\n    \"modelId\": \"{{model_id}}\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/vehicles",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"vehicles"
+							]
+						},
+						"description": "Negative test: create a vehicle with an invalid year (must be >= 1886). Expected: 400 VALIDATION_ERROR."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Vehicle - Missing Fields",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"url": {
+							"raw": "{{base_url}}/vehicles",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"vehicles"
+							]
+						},
+						"description": "Negative test: create a vehicle with empty body. Expected: 400 VALIDATION_ERROR."
+					},
+					"response": []
+				},
+				{
+					"name": "List All Vehicles",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response is an array', () => {",
+									"    const res = pm.response.json();",
+									"    pm.expect(res.data).to.be.an('array');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/vehicles",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"vehicles"
+							]
+						},
+						"description": "Get all vehicles."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Vehicle by ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response has vehicle data', () => {",
+									"    const res = pm.response.json();",
+									"    pm.expect(res.data).to.have.property('id');",
+									"    pm.expect(res.data).to.have.property('licensePlate');",
+									"    pm.expect(res.data).to.have.property('year');",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/vehicles/{{vehicle_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"vehicles",
+								"{{vehicle_id}}"
+							]
+						},
+						"description": "Get a specific vehicle by its ID."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Vehicle - Not Found",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/vehicles/00000000-0000-0000-0000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"vehicles",
+								"00000000-0000-0000-0000-000000000000"
+							]
+						},
+						"description": "Negative test: get a vehicle with a non-existent ID. Expected: 400 NOT_FOUND."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Vehicle",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Year is updated', () => {",
+									"    const res = pm.response.json();",
+									"    pm.expect(res.data.year).to.eql(2025);",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"year\": 2025\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/vehicles/{{vehicle_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"vehicles",
+								"{{vehicle_id}}"
+							]
+						},
+						"description": "Update an existing vehicle."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Vehicle - Not Found",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"year\": 2025\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/vehicles/00000000-0000-0000-0000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"vehicles",
+								"00000000-0000-0000-0000-000000000000"
+							]
+						},
+						"description": "Negative test: update a non-existent vehicle. Expected: 400 NOT_FOUND."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Vehicle",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test('Status is 200', () => {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test('Response data is null', () => {",
+									"    const res = pm.response.json();",
+									"    pm.expect(res.data).to.be.null;",
+									"});"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/vehicles/{{vehicle_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"vehicles",
+								"{{vehicle_id}}"
+							]
+						},
+						"description": "Delete a vehicle by ID."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Vehicle - Not Found",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/vehicles/00000000-0000-0000-0000-000000000000",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"vehicles",
+								"00000000-0000-0000-0000-000000000000"
+							]
+						},
+						"description": "Negative test: delete a non-existent vehicle. Expected: 400 NOT_FOUND."
+					},
+					"response": []
+				}
+			],
+			"description": "Vehicle CRUD endpoints"
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{access_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3000/api/v1"
+		},
+		{
+			"key": "access_token",
+			"value": ""
+		},
+		{
+			"key": "brand_id",
+			"value": ""
+		},
+		{
+			"key": "model_id",
+			"value": ""
+		},
+		{
+			"key": "vehicle_id",
+			"value": ""
+		},
+		{
+			"key": "default_nickname",
+			"value": "aivacol"
+		},
+		{
+			"key": "default_password",
+			"value": "aivacol@2024"
+		}
+	]
+}
