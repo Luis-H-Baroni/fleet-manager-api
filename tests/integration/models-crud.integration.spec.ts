@@ -4,11 +4,13 @@ import { GetModelUseCase } from '@src/modules/models/application/use-cases/get-m
 import { UpdateModelUseCase } from '@src/modules/models/application/use-cases/update-model.use-case';
 import { DeleteModelUseCase } from '@src/modules/models/application/use-cases/delete-model.use-case';
 import { InMemoryModelRepository } from '../repositories/in-memory-model.repository';
+import { InMemoryBrandRepository } from '../repositories/in-memory-brand.repository';
 import { DuplicateModelNameError } from '@src/modules/models/domain/errors/duplicate-model-name.error';
 import { ModelNotFoundError } from '@src/modules/models/domain/errors/model-not-found.error';
 
 describe('Integration: Models CRUD flow', () => {
   let modelRepo: InMemoryModelRepository;
+  let brandRepo: InMemoryBrandRepository;
   let createUseCase: CreateModelUseCase;
   let listUseCase: ListModelsUseCase;
   let getUseCase: GetModelUseCase;
@@ -17,10 +19,11 @@ describe('Integration: Models CRUD flow', () => {
 
   beforeEach(() => {
     modelRepo = new InMemoryModelRepository();
-    createUseCase = new CreateModelUseCase(modelRepo);
+    brandRepo = new InMemoryBrandRepository();
+    createUseCase = new CreateModelUseCase(modelRepo, brandRepo);
     listUseCase = new ListModelsUseCase(modelRepo);
     getUseCase = new GetModelUseCase(modelRepo);
-    updateUseCase = new UpdateModelUseCase(modelRepo);
+    updateUseCase = new UpdateModelUseCase(modelRepo, brandRepo);
     deleteUseCase = new DeleteModelUseCase(modelRepo);
   });
 

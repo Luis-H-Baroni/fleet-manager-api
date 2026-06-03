@@ -40,4 +40,43 @@ describe('Result', () => {
       expect(() => result.getError()).toThrow();
     });
   });
+
+  describe('ok with edge values', () => {
+    it('should handle null value', () => {
+      const result = Result.ok<null>(null);
+
+      expect(result.isOk()).toBe(true);
+      expect(result.getValue()).toBeNull();
+    });
+
+    it('should handle array value', () => {
+      const result = Result.ok([1, 2, 3]);
+
+      expect(result.isOk()).toBe(true);
+      expect(result.getValue()).toEqual([1, 2, 3]);
+    });
+
+    it('should handle undefined value', () => {
+      const result = Result.ok(undefined);
+
+      expect(result.isOk()).toBe(true);
+      expect(result.getValue()).toBeUndefined();
+    });
+  });
+
+  describe('fail with custom error', () => {
+    it('should handle custom error types', () => {
+      class CustomError {
+        readonly code = 'CUSTOM';
+        constructor(public message: string) {}
+      }
+
+      const error = new CustomError('custom error');
+      const result = Result.fail<any, CustomError>(error);
+
+      expect(result.isError()).toBe(true);
+      expect(result.getError().code).toBe('CUSTOM');
+      expect(result.getError().message).toBe('custom error');
+    });
+  });
 });

@@ -3,6 +3,7 @@ import {
   BadRequestException,
   UnauthorizedException,
   ForbiddenException,
+  NotFoundException,
 } from '@nestjs/common';
 
 describe('ExceptionFilter', () => {
@@ -10,9 +11,10 @@ describe('ExceptionFilter', () => {
   let mockResponse: any;
   let mockRequest: any;
   let mockHost: any;
+  let mockLogger: any;
 
   beforeEach(() => {
-    const mockLogger = {
+    mockLogger = {
       setContext: jest.fn(),
       error: jest.fn(),
       warn: jest.fn(),
@@ -83,5 +85,34 @@ describe('ExceptionFilter', () => {
       error: 'INTERNAL_ERROR',
       message: 'Internal server error',
     });
+  });
+
+  it('should handle NotFoundException as INTERNAL_ERROR', () => {
+    const exception = new NotFoundException();
+
+    filter.catch(exception, mockHost);
+
+    expect(mockResponse.status).toHaveBeenCalledWith(500);
+    expect(mockResponse.json).toHaveBeenCalledWith({
+      statusCode: 500,
+      error: 'INTERNAL_ERROR',
+      message: 'Internal server error',
+    });
+  });
+
+  it('should log method and url for unknown exceptions', () => {
+    const exception = new Error('something broke');
+    mockRequest = { method: 'POST', url: '/api/v1/vehicles' };
+
+    filter.catch(exception, mockHost);
+
+    expect(mockLogger.error).toHaveBeenCalledWith(
+      expect.objectContaining({
+        err: exception,
+        method: 'POST',
+        url: '/api/v1/vehicles',
+      }),
+      'Unhandled exception',
+    );
   });
 });

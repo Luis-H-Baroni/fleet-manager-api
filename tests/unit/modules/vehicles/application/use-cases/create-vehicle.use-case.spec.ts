@@ -129,4 +129,12 @@ describe('CreateVehicleUseCase', () => {
 
     expect(result.isError()).toBe(true);
   });
+
+  it('should return error for invalid renavam format', async () => {
+    modelRepo.findById.mockResolvedValue({} as any);
+
+    const result = await useCase.execute({ ...input, renavam: 'INVALID' });
+
+    expect(result.isError()).toBe(true);
+  });
 });

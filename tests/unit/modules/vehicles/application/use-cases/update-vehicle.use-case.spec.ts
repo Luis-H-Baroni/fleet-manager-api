@@ -5,6 +5,9 @@ import { CacheServiceInterface } from '@src/shared/application/interfaces/cache-
 import { EventPublisherInterface } from '@src/shared/application/interfaces/event-publisher.interface';
 import { VehicleNotFoundError } from '@src/modules/vehicles/domain/errors/vehicle-not-found.error';
 import { DuplicateLicensePlateError } from '@src/modules/vehicles/domain/errors/duplicate-license-plate.error';
+import { DuplicateChassisError } from '@src/modules/vehicles/domain/errors/duplicate-chassis.error';
+import { DuplicateRenavamError } from '@src/modules/vehicles/domain/errors/duplicate-renavam.error';
+import { ModelNotFoundError } from '@src/modules/models/domain/errors/model-not-found.error';
 import { Vehicle } from '@src/modules/vehicles/domain/entities/vehicle';
 import { LicensePlate } from '@src/modules/vehicles/domain/value-objects/license-plate.vo';
 
@@ -107,5 +110,55 @@ describe('UpdateVehicleUseCase', () => {
     });
 
     expect(result.isOk()).toBe(true);
+  });
+
+  it('should return DuplicateChassisError when new chassis exists', async () => {
+    vehicleRepo.findById.mockResolvedValue(existingVehicle);
+    vehicleRepo.existsByChassis.mockResolvedValue(true);
+
+    const result = await useCase.execute({
+      id: 'uuid-1',
+      chassis: 'different-chassis',
+    });
+
+    expect(result.isError()).toBe(true);
+    expect(result.getError()).toBeInstanceOf(DuplicateChassisError);
+  });
+
+  it('should return DuplicateRenavamError when new renavam exists', async () => {
+    vehicleRepo.findById.mockResolvedValue(existingVehicle);
+    vehicleRepo.existsByRenavam.mockResolvedValue(true);
+
+    const result = await useCase.execute({
+      id: 'uuid-1',
+      renavam: '99999999999',
+    });
+
+    expect(result.isError()).toBe(true);
+    expect(result.getError()).toBeInstanceOf(DuplicateRenavamError);
+  });
+
+  it('should return error for invalid renavam format on update', async () => {
+    vehicleRepo.findById.mockResolvedValue(existingVehicle);
+
+    const result = await useCase.execute({
+      id: 'uuid-1',
+      renavam: 'INVALID',
+    });
+
+    expect(result.isError()).toBe(true);
+  });
+
+  it('should return ModelNotFoundError when updating to nonexistent modelId', async () => {
+    vehicleRepo.findById.mockResolvedValue(existingVehicle);
+    modelRepo.findById.mockResolvedValue(null);
+
+    const result = await useCase.execute({
+      id: 'uuid-1',
+      modelId: 'nonexistent-model',
+    });
+
+    expect(result.isError()).toBe(true);
+    expect(result.getError()).toBeInstanceOf(ModelNotFoundError);
   });
 });
