@@ -34,7 +34,7 @@ export class MongoAuditService implements AuditServiceInterface, OnModuleInit {
       this.logger.info('MongoDB audit connected');
     } catch (error) {
       this.logger.warn(
-        'MongoDB connection failed — audit will be disabled',
+        'MongoDB connection failed - audit will be disabled',
         error,
       );
     }
@@ -42,7 +42,7 @@ export class MongoAuditService implements AuditServiceInterface, OnModuleInit {
 
   async log(entry: AuditEntry): Promise<void> {
     if (!this.db) {
-      this.logger.warn('Audit log skipped — MongoDB not connected');
+      this.logger.warn('Audit log skipped - MongoDB not connected');
       return;
     }
 

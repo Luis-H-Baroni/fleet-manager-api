@@ -16,9 +16,10 @@ services:
       - JWT_EXPIRES_IN=${JWT_EXPIRES_IN:-3600s}
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-changeme}
       - REDIS_TTL=${REDIS_TTL:-300}
-      - RABBITMQ_URL=amqp://rabbitmq:5672
-      - MONGODB_URI=mongodb://mongodb:27017
+      - RABBITMQ_URL=amqp://${RABBITMQ_USER:-fleet}:${RABBITMQ_PASSWORD:-changeme}@rabbitmq:5672
+      - MONGODB_URI=mongodb://${MONGO_USER:-fleet}:${MONGO_PASSWORD:-changeme}@mongodb:27017
       - MONGODB_DB=fleet_audit
     depends_on:
       - db
@@ -39,17 +40,24 @@ services:
 
   redis:
     image: redis:7-alpine
+    command: redis-server --requirepass ${REDIS_PASSWORD:-changeme}
     ports:
       - 6379:6379
 
   rabbitmq:
     image: rabbitmq:3-management
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER:-fleet}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASSWORD:-changeme}
     ports:
       - 5672:5672
       - 15672:15672
 
   mongodb:
     image: mongo:7
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=${MONGO_USER:-fleet}
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_PASSWORD:-changeme}
     ports:
       - 27017:27017
     volumes:
